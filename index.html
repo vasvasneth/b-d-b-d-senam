@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Sena ❤️</title>
+<style>
+body{
+  background:#1a1a2e;
+  margin:0;
+  overflow:hidden;
+  font-family:monospace;
+  text-align:center;
+  color:white;
+  touch-action:none;
+}
+
+#score{
+  position:absolute;
+  top:10px;
+  left:10px;
+  font-size:20px;
+}
+
+#player{
+  position:absolute;
+  bottom:20px;
+  left:50%;
+  font-size:40px;
+  transform:translateX(-50%);
+}
+
+.heart{
+  position:absolute;
+  font-size:30px;
+  animation: fall linear;
+}
+
+@keyframes fall{
+  from{ top:-50px; }
+  to{ top:100vh; }
+}
+
+#message{
+  position:absolute;
+  top:40%;
+  width:100%;
+  font-size:28px;
+  display:none;
+  padding:20px;
+}
+
+.explosion-heart{
+  position:absolute;
+  font-size:20px;
+  animation: explode 1.5s linear forwards;
+}
+
+@keyframes explode{
+  0% {transform: translate(0,0) scale(1); opacity:1;}
+  100% {transform: translate(var(--x), var(--y)) scale(2); opacity:0;}
+}
+</style>
+</head>
+
+<body>
+
+<div id="score">Puan: 0</div>
+<div id="player">🧸</div>
+<div id="message">Benim küçük bıdıbıdım. Seni çok seviyorum 💖</div>
+
+<script>
+let player = document.getElementById("player");
+let score = 0;
+let gameOver = false;
+
+// Bilgisayar için mouse
+document.addEventListener("mousemove", function(e){
+  player.style.left = e.clientX + "px";
+});
+
+// Telefon için dokunmatik
+document.addEventListener("touchmove", function(e){
+  let touch = e.touches[0];
+  player.style.left = touch.clientX + "px";
+});
+
+function createHeart(){
+  if(gameOver) return;
+
+  let heart = document.createElement("div");
+  heart.classList.add("heart");
+  heart.innerHTML = "❤️";
+  heart.style.left = Math.random() * window.innerWidth + "px";
+  heart.style.animationDuration = (2 + Math.random()*2) + "s";
+
+  document.body.appendChild(heart);
+
+  let fallInterval = setInterval(()=>{
+    let heartRect = heart.getBoundingClientRect();
+    let playerRect = player.getBoundingClientRect();
+
+    if(
+      heartRect.bottom > playerRect.top &&
+      heartRect.left < playerRect.right &&
+      heartRect.right > playerRect.left
+    ){
+      score++;
+      document.getElementById("score").innerText = "Puan: " + score;
+      heart.remove();
+      clearInterval(fallInterval);
+
+      if(score >= 10){
+        endGame();
+      }
+    }
+  },10);
+
+  setTimeout(()=>{
+    heart.remove();
+    clearInterval(fallInterval);
+  },4000);
+}
+
+function endGame(){
+  gameOver = true;
+  document.getElementById("message").style.display = "block";
+  createExplosion();
+}
+
+// Kalp patlaması efekti
+function createExplosion(){
+  for(let i=0;i<30;i++){
+    let eHeart = document.createElement("div");
+    eHeart.classList.add("explosion-heart");
+    eHeart.innerHTML = "💖";
+    let angle = Math.random()*2*Math.PI;
+    let radius = Math.random()*150 + 50;
+    eHeart.style.setProperty('--x', Math.cos(angle)*radius + 'px');
+    eHeart.style.setProperty('--y', Math.sin(angle)*radius + 'px');
+    eHeart.style.left = window.innerWidth/2 + 'px';
+    eHeart.style.top = window.innerHeight/2 + 'px';
+    document.body.appendChild(eHeart);
+    setTimeout(()=> eHeart.remove(),1500);
+  }
+}
+
+setInterval(createHeart,800);
+</script>
+
+</body>
+</html>
